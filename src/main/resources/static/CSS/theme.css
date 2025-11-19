@@ -1,0 +1,104 @@
+/* ------------------------  Global Theme  ---------------------------- */
+
+body {
+    background: #f5f7fb;
+    font-family: 'Poppins', sans-serif;
+    color: #333;
+}
+
+/* HERO */
+.hero {
+    padding: 100px 20px;
+    text-align: center;
+}
+
+.hero-title {
+    font-size: 48px;
+    font-weight: 700;
+    color: #333;
+}
+
+.hero-subtitle {
+    font-size: 18px;
+    color: #555;
+    margin-top: 10px;
+}
+
+/* BUTTONS */
+.btn-custom {
+    padding: 12px 32px;
+    border-radius: 50px;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.btn-login {
+    background: #4da6ff;
+    color: white;
+}
+.btn-login:hover { background: #1a8cff; }
+
+.btn-register {
+    background: #47d18c;
+    color: white;
+}
+.btn-register:hover { background: #2fab6d; }
+
+/* CARDS */
+.feature-box,
+.card-box {
+    background: white;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.07);
+    transition: .2s;
+}
+
+.feature-box:hover,
+.card-box:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+}
+
+.feature-icon {
+    font-size: 40px;
+    margin-bottom: 15px;
+}
+
+/* FOR DASHBOARD GRIDS */
+.dashboard-section {
+    margin-top: 40px;
+}
+
+.section-title {
+    font-size: 28px;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+/* TABLE STYLING */
+.table-custom {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+}
+
+.table-custom table {
+    width: 100%;
+    border-radius: 10px;
+}
+
+.table-custom th {
+    background: #4da6ff;
+    color: white;
+}
+
+/* FORM STYLING */
+.form-control {
+    border-radius: 10px;
+    padding: 12px;
+}
+
+.form-label {
+    font-weight: 500;
+}
