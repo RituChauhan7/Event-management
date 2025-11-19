@@ -13,6 +13,11 @@ public class AuthController {
     @Autowired private UserRepository userRepository;
     @Autowired private PasswordEncoder passwordEncoder;
 
+    @GetMapping("/")
+    public String home() {
+        return "index";
+    }
+
     @GetMapping("/login")
     public String loginPage(@RequestParam(value="error", required=false) String error,
                             Model model) {
