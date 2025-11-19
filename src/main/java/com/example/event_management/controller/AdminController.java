@@ -65,4 +65,37 @@ public class AdminController {
         return "redirect:/admin/organizers";
     }
 
+    @PostMapping("/users/promote/{id}")
+    public String promoteToOrganizer(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+
+        var user = userService.findById(id);
+
+        if (user.getRole().equals("ROLE_ADMIN")) {
+            redirectAttributes.addFlashAttribute("error", "Cannot modify admin roles");
+            return "redirect:/admin/users";
+        }
+
+        userService.updateRole(id, "ROLE_ORGANIZER");
+        redirectAttributes.addFlashAttribute("success", "User promoted to organizer");
+
+        return "redirect:/admin/users";
+    }
+
+    @PostMapping("/organizers/demote/{id}")
+    public String demoteToUser(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+
+        var user = userService.findById(id);
+
+        if (user.getRole().equals("ROLE_ADMIN")) {
+            redirectAttributes.addFlashAttribute("error", "Cannot modify admin roles");
+            return "redirect:/admin/organizers";
+        }
+
+        userService.updateRole(id, "ROLE_USER");
+        redirectAttributes.addFlashAttribute("success", "Organizer demoted to user");
+
+        return "redirect:/admin/organizers";
+    }
+
+
 }

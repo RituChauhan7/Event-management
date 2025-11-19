@@ -9,4 +9,6 @@ public interface UserService {
     List<User> findAll();
     void deleteUser(Long id);
     User save(User user);
+    User updateRole(Long id, String newRole);
+
 }

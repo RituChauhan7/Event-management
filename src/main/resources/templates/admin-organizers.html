@@ -32,6 +32,17 @@
                     <button class="btn btn-danger btn-sm">Delete</button>
                 </form>
             </td>
+            <td>
+                <form th:action="@{|/admin/organizers/demote/${o.id}|}" method="post" class="d-inline">
+                    <button class="btn btn-warning btn-sm">Demote</button>
+                </form>
+
+                <form th:action="@{|/admin/organizers/delete/${o.id}|}" method="post" class="d-inline"
+                    onsubmit="return confirm('Delete this organizer?');">
+                    <button class="btn btn-danger btn-sm">Delete</button>
+                </form>
+            </td>
+
         </tr>
         </tbody>
 

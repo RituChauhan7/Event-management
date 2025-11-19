@@ -21,6 +21,7 @@
         </tr>
         </thead>
 
+
         <tbody>
         <tr th:each="u : ${users}">
             <td th:text="${u.id}"></td>
@@ -32,6 +33,18 @@
                     <button class="btn btn-danger btn-sm">Delete</button>
                 </form>
             </td>
+            <!-- promote user -->
+            <td>
+                <form th:action="@{|/admin/users/promote/${u.id}|}" method="post" class="d-inline">
+                    <button class="btn btn-warning btn-sm">Promote</button>
+                </form>
+
+                <form th:action="@{|/admin/users/delete/${u.id}|}" method="post" class="d-inline"
+                    onsubmit="return confirm('Delete this user?');">
+                    <button class="btn btn-danger btn-sm">Delete</button>
+                </form>
+            </td>
+
         </tr>
         </tbody>
 
