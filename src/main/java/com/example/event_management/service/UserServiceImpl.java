@@ -50,4 +50,9 @@ public class UserServiceImpl implements UserService {
         return userRepository.save(user);
     }
 
+    @Override
+    public List<User> getAllOrganizers() {
+        return userRepository.findByRole("ROLE_ORGANIZER");
+    }
+
 }

@@ -10,5 +10,5 @@ public interface UserService {
     void deleteUser(Long id);
     User save(User user);
     User updateRole(Long id, String newRole);
-
+    List<User> getAllOrganizers();   // only method, NO BODY
 }

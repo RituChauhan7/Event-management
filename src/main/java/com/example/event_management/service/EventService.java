@@ -1,38 +1,18 @@
 package com.example.event_management.service;
 
 import com.example.event_management.model.Event;
-import com.example.event_management.repository.EventRepository;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
 import java.util.Optional;
 
-@Service
-public class EventService {
+public interface EventService {
 
-    private final EventRepository repo;
+    Event save(Event event);
 
-    public EventService(EventRepository repo) {
-        this.repo = repo;
-    }
+    Optional<Event> findById(Long id);
 
-    public Event save(Event event) {
-        return repo.save(event);
-    }
+    List<Event> findAll();
 
-    public Optional<Event> findById(Long id) {
-        return repo.findById(id);
-    }
+    void deleteById(Long id);
 
-    public List<Event> findAll() {
-        return repo.findAll();
-    }
-
-    public void deleteById(Long id) {
-        repo.deleteById(id);
-    }
-
-    public List<Event> findByOrganizerId(Long organizerId) {
-        return repo.findByOrganizerId(organizerId);
-    }
+    List<Event> findByOrganizerId(Long organizerId);
 }

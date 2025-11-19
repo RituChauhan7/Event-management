@@ -1,6 +1,9 @@
 <!doctype html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
 <body>
+
+<div th:fragment="navbar">
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
     <div class="container-fluid">
@@ -16,37 +19,33 @@
 
             <ul class="navbar-nav me-auto">
 
-                <!-- Admin links -->
-                <li class="nav-item" th:if="${#request.userPrincipal?.name}"
-                    th:if="${#authorization.expression('hasRole(''ADMIN'')')}">
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
                     <a class="nav-link" href="/admin/dashboard">Admin Dashboard</a>
                 </li>
 
-                <!-- Organizer links -->
-                <li class="nav-item" th:if="${#authorization.expression('hasRole(''ORGANIZER'')')}">
+                <li class="nav-item" sec:authorize="hasRole('ORGANIZER')">
                     <a class="nav-link" href="/organizer/dashboard">Organizer Dashboard</a>
                 </li>
 
-                <!-- User links -->
-                <li class="nav-item" th:if="${#authorization.expression('hasRole(''USER'')')}">
+                <li class="nav-item" sec:authorize="hasRole('USER')">
                     <a class="nav-link" href="/user/dashboard">User Dashboard</a>
                 </li>
 
-                <!-- Events (global link) -->
-                <li class="nav-item">
+                <li class="nav-item" sec:authorize="isAuthenticated()">
                     <a class="nav-link" href="/user/events">Events</a>
                 </li>
 
             </ul>
 
-            <!-- Logout -->
-            <div th:if="${#request.userPrincipal != null}">
+            <div sec:authorize="isAuthenticated()">
                 <a class="btn btn-outline-light btn-sm" href="/logout">Logout</a>
             </div>
 
         </div>
     </div>
 </nav>
+
+</div>
 
 </body>
 </html>

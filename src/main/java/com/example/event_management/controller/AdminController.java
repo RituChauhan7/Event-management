@@ -35,6 +35,20 @@ public class AdminController {
         return "admin-dashboard";
     }
 
+    @GetMapping("/users")
+    public String listUsers(Model model) {
+        model.addAttribute("users", userService.findAll());
+        return "admin-users";
+    }
+
+    @GetMapping("/organizers")
+    public String viewOrganizers(Model model) {
+        model.addAttribute("organizers", userService.getAllOrganizers());
+        return "admin-organizers";
+    }
+
+
+
     @PostMapping("/users/delete/{id}")
     public String deleteUser(@PathVariable Long id, RedirectAttributes redirectAttributes) {
 
