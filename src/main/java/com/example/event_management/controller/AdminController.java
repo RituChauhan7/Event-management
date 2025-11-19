@@ -4,7 +4,10 @@ import com.example.event_management.service.UserService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/admin")
@@ -31,4 +34,35 @@ public class AdminController {
 
         return "admin-dashboard";
     }
+
+    @PostMapping("/users/delete/{id}")
+    public String deleteUser(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+
+        var user = userService.findById(id);
+
+        if (user.getRole().equals("ROLE_ADMIN")) {
+            redirectAttributes.addFlashAttribute("error", "Cannot delete admin accounts");
+            return "redirect:/admin/users";
+        }
+
+        userService.deleteUser(id);
+        redirectAttributes.addFlashAttribute("success", "User deleted successfully");
+        return "redirect:/admin/users";
+    }
+
+    @PostMapping("/organizers/delete/{id}")
+    public String deleteOrganizer(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+
+        var user = userService.findById(id);
+
+        if (user.getRole().equals("ROLE_ADMIN")) {
+            redirectAttributes.addFlashAttribute("error", "Cannot delete admin accounts");
+            return "redirect:/admin/organizers";
+        }
+
+        userService.deleteUser(id);
+        redirectAttributes.addFlashAttribute("success", "Organizer deleted successfully");
+        return "redirect:/admin/organizers";
+    }
+
 }
