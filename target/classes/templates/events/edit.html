@@ -11,7 +11,10 @@
 <div class="container">
   <h2>Edit Event</h2>
 
-  <form th:action="@{|/organizer/events/edit/${event.id}|}" method="post" th:object="${event}">
+  <form th:action="@{|/organizer/events/edit/${event.id}|}" 
+                   method="post" 
+                   th:object="${event}"
+                   enctype="multipart/form-data">
 
     <!-- REMOVE THIS (it causes the error)
     <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger">Please correct the errors below.</div>
@@ -49,6 +52,16 @@
         <input type="number" th:field="*{capacity}" class="form-control"/>
       </div>
     </div>
+
+    <div class="mb-3">
+        <label class="form-label">Event Image</label>
+        <input type="file" name="imageFile" class="form-control" accept="image/*">
+
+        <div class="mt-2" th:if="${event.imagePath}">
+            <img th:src="@{|/uploads/${event.imagePath}|}" width="150" class="rounded shadow"/>
+        </div>
+    </div>
+
 
     <div class="row mb-3">
       <div class="col">
