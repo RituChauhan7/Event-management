@@ -2,6 +2,7 @@ C:\MCA\project\OOP\event-management\src\main\java\com\example\event_management\c
 C:\MCA\project\OOP\event-management\src\main\java\com\example\event_management\config\SecurityConfig.java
 C:\MCA\project\OOP\event-management\src\main\java\com\example\event_management\controller\AdminController.java
 C:\MCA\project\OOP\event-management\src\main\java\com\example\event_management\controller\AuthController.java
+C:\MCA\project\OOP\event-management\src\main\java\com\example\event_management\controller\EventPublicController.java
 C:\MCA\project\OOP\event-management\src\main\java\com\example\event_management\controller\HomeController.java
 C:\MCA\project\OOP\event-management\src\main\java\com\example\event_management\controller\OrganizerController.java
 C:\MCA\project\OOP\event-management\src\main\java\com\example\event_management\controller\UserController.java
