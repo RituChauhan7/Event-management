@@ -56,9 +56,10 @@ private EventService eventService;
     @GetMapping("/events")
     public String allEvents(Model model) {
         model.addAttribute("events", eventService.findAll());
-        return "admin/events";   // Must exist
+        return "events";   // Must exist
     }
 
+    
 
     @PostMapping("/users/delete/{id}")
     public String deleteUser(@PathVariable Long id, RedirectAttributes redirectAttributes) {

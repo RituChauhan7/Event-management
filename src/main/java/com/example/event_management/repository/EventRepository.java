@@ -9,4 +9,7 @@ import java.util.List;
 @Repository
 public interface EventRepository extends JpaRepository<Event, Long> {
     List<Event> findByOrganizerId(Long organizerId);
+    List<Event> findByCategory(String category);
+    List<Event> findByTitleContainingIgnoreCase(String title);
+
 }

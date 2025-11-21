@@ -16,6 +16,14 @@ public class Event {
 
     @Column(length = 2000)
     private String description;
+    
+    @Column(nullable = false)
+    private String category;
+    
+    public String getCategory() { return category; }
+    public void setCategory(String category) { this.category = category; }
+
+
 
     private String location;
 

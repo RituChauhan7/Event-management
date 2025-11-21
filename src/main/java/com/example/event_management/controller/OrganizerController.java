@@ -63,6 +63,11 @@ public class OrganizerController {
             return "redirect:/organizer/events/create";
         }
 
+        if (event.getCategory() == null || event.getCategory().isEmpty()) {
+            event.setCategory("General");   // fallback (optional)
+        }
+
+        eventService.save(event);
         Long organizerId = userService.findByEmail(principal.getName()).getId();
         event.setOrganizerId(organizerId);
         eventService.save(event);

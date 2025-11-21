@@ -16,4 +16,8 @@ public interface EventService {
     void deleteById(Long id);
 
     List<Event> findByOrganizerId(Long organizerId);
+
+    List<Event> searchByTitle(String title);
+    List<Event> findByCategory(String category);
+
 }

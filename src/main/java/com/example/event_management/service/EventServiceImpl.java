@@ -17,6 +17,16 @@ public class EventServiceImpl implements EventService {
     }
 
     @Override
+    public List<Event> searchByTitle(String keyword) {
+        return repo.findByTitleContainingIgnoreCase(keyword);
+    }
+
+    @Override
+    public List<Event> findByCategory(String category) {
+        return repo.findByCategory(category);
+    }
+
+    @Override
     public Event save(Event event) {
         return repo.save(event);
     }
