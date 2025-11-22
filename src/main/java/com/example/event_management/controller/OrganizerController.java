@@ -3,6 +3,8 @@ package com.example.event_management.controller;
 import com.example.event_management.model.Event;
 import com.example.event_management.service.EventService;
 import com.example.event_management.service.UserService;
+import com.example.event_management.service.CategoryService;
+import com.example.event_management.service.EventRegistrationService;
 
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -24,10 +26,14 @@ public class OrganizerController {
 
     private final EventService eventService;
     private final UserService userService;
+    private final CategoryService categoryService;
+    private final EventRegistrationService eventRegistrationService;
 
-    public OrganizerController(EventService eventService, UserService userService) {
+    public OrganizerController(EventService eventService, UserService userService, CategoryService categoryService, EventRegistrationService eventRegistrationService) {
         this.eventService = eventService;
         this.userService = userService;
+        this.categoryService = categoryService;
+        this.eventRegistrationService = eventRegistrationService;
     }
 
     // Dashboard
@@ -43,6 +49,8 @@ public class OrganizerController {
     public String listEvents(Model model, Principal principal) {
         Long organizerId = userService.findByEmail(principal.getName()).getId();
         model.addAttribute("events", eventService.findByOrganizerId(organizerId));
+        model.addAttribute("categories", categoryService.findAll());
+
         return "events/list";
     }
 
@@ -52,6 +60,7 @@ public class OrganizerController {
         if (!model.containsAttribute("event")) {
             model.addAttribute("event", new Event());
         }
+        model.addAttribute("categories", categoryService.findAll());
         return "events/create";
     }
 
@@ -111,6 +120,8 @@ public String createEvent(@ModelAttribute("event") Event event,
         }
 
         model.addAttribute("event", event);
+        model.addAttribute("categories", categoryService.findAll());
+
         return "events/edit";
     }
 
@@ -166,16 +177,41 @@ public String createEvent(@ModelAttribute("event") Event event,
     }
 
     // View event details
-    @GetMapping("/events/{id}")
-    public String details(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
-        Event event = eventService.findById(id).orElse(null);
-        if (event == null) {
-            redirectAttributes.addFlashAttribute("error", "Event not found");
-            return "redirect:/organizer/events";
-        }
-        model.addAttribute("event", event);
-        return "events/details";
+  @GetMapping("/events/{id}")
+public String eventDetails(@PathVariable Long id,
+                           Model model,
+                           Principal principal) {
+
+    Event event = eventService.findById(id).orElse(null);
+
+    if (event == null) {
+        return "redirect:/events";
     }
+
+    model.addAttribute("event", event);
+
+    // total registrations
+    Long totalRegistrations = eventRegistrationService.countRegistrations(id);
+    model.addAttribute("totalRegistrations", totalRegistrations);
+
+    // default — user NOT registered
+    boolean isRegistered = false;
+    model.addAttribute("isRegistered", false); // default
+
+
+    // if user logged in → check
+    if (principal != null) {
+        Long userId = userService.findByEmail(principal.getName()).getId();
+        isRegistered = eventRegistrationService.isRegistered(userId, id);
+    }
+
+    // ALWAYS add isRegistered to the model
+    model.addAttribute("isRegistered", isRegistered);
+
+    return "events/details";
+}
+
+
 
     // Delete event
     @PostMapping("/events/delete/{id}")

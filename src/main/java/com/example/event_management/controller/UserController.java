@@ -61,7 +61,7 @@ public class UserController {
         model.addAttribute("registeredCount", registeredCount);
         model.addAttribute("userId", userId);
 
-        return "events/details-user";
+        return "events/details";
     }
 
     // REGISTER

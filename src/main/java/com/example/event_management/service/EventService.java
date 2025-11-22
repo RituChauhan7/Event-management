@@ -20,4 +20,5 @@ public interface EventService {
     List<Event> searchByTitle(String title);
     List<Event> findByCategory(String category);
 
+    // boolean isRegistered(Long userId, Long eventId);
 }

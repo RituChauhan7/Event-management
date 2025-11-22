@@ -26,12 +26,10 @@
     <div class="mb-3">
         <label class="form-label">Category</label>
         <select class="form-control" th:field="*{category}">
-            <option value="Music">Music</option>
-            <option value="Tech">Tech</option>
-            <option value="Sports">Sports</option>
-            <option value="Education">Education</option>
-            <option value="Workshop">Workshop</option>
-            <option value="Festival">Festival</option>
+            <option value="">Select Category</option>
+            <option th:each="c : ${categories}"
+                      th:value="${c.name}"
+                      th:text="${c.name}"></option>
         </select>
     </div>
 
