@@ -1,11 +1,15 @@
 package com.example.event_management.model;
 
 import jakarta.persistence.*;
+import lombok.Data;
+
 import java.time.LocalDateTime;
 import java.util.Objects;
 
+@Data
 @Entity
 @Table(name = "events")
+
 public class Event {
 
     @Id
@@ -19,6 +23,10 @@ public class Event {
     
     @Column(nullable = false)
     private String category;
+
+    @Column(nullable = false)
+    private String status = "ACTIVE"; 
+
     
     public String getCategory() { return category; }
     public void setCategory(String category) { this.category = category; }

@@ -1,5 +1,9 @@
 package com.example.event_management.service;
 
+import java.util.List;
+
+import com.example.event_management.model.EventRegistration;
+
 public interface EventRegistrationService {
 
     boolean isRegistered(Long userId, Long eventId);
@@ -8,4 +12,7 @@ public interface EventRegistrationService {
     void register(Long userId, Long eventId);
 
     Long countRegistrations(Long eventId);
+
+    List<EventRegistration> getRegistrationsForEvent(Long eventId);
+
 }

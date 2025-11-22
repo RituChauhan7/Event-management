@@ -45,6 +45,11 @@
                 onsubmit="return confirm('Are you sure to delete this event?');">
             <button class="btn btn-sm btn-danger">Delete</button>
           </form>
+          <a th:href="@{'/organizer/events/' + ${e.id} + '/registrations'}"
+            class="btn btn-sm btn-outline-primary">
+              View Registrations
+          </a>
+
 
         </div>
       </div>

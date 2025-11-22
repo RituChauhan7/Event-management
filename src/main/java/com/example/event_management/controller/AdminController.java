@@ -3,6 +3,8 @@ package com.example.event_management.controller;
 import com.example.event_management.service.EventService;
 import com.example.event_management.service.UserService;
 
+import lombok.var;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -64,7 +66,8 @@ private EventService eventService;
     @PostMapping("/users/delete/{id}")
     public String deleteUser(@PathVariable Long id, RedirectAttributes redirectAttributes) {
 
-        var user = userService.findById(id);
+        var user = userService.findById(id)
+                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         if (user.getRole().equals("ROLE_ADMIN")) {
             redirectAttributes.addFlashAttribute("error", "Cannot delete admin accounts");
@@ -79,7 +82,8 @@ private EventService eventService;
     @PostMapping("/organizers/delete/{id}")
     public String deleteOrganizer(@PathVariable Long id, RedirectAttributes redirectAttributes) {
 
-        var user = userService.findById(id);
+        var user = userService.findById(id)
+                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         if (user.getRole().equals("ROLE_ADMIN")) {
             redirectAttributes.addFlashAttribute("error", "Cannot delete admin accounts");
@@ -94,7 +98,8 @@ private EventService eventService;
     @PostMapping("/users/promote/{id}")
     public String promoteToOrganizer(@PathVariable Long id, RedirectAttributes redirectAttributes) {
 
-        var user = userService.findById(id);
+        var user = userService.findById(id)
+                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         if (user.getRole().equals("ROLE_ADMIN")) {
             redirectAttributes.addFlashAttribute("error", "Cannot modify admin roles");
@@ -110,7 +115,8 @@ private EventService eventService;
     @PostMapping("/organizers/demote/{id}")
     public String demoteToUser(@PathVariable Long id, RedirectAttributes redirectAttributes) {
 
-        var user = userService.findById(id);
+        var user = userService.findById(id)
+        .orElseThrow(() -> new RuntimeException("User not found"));
 
         if (user.getRole().equals("ROLE_ADMIN")) {
             redirectAttributes.addFlashAttribute("error", "Cannot modify admin roles");

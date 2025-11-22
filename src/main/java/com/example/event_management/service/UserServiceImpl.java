@@ -5,6 +5,7 @@ import com.example.event_management.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -21,11 +22,11 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new RuntimeException("User not found: " + email));
     }
 
-    @Override
-    public User findById(Long id) {
-        return userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found: " + id));
-    }
+    // @Override
+    // public User findById(Long id) {
+    //     return userRepository.findById(id)
+    //             .orElseThrow(() -> new RuntimeException("User not found: " + id));
+    // }
 
     @Override
     public List<User> findAll() {
@@ -54,5 +55,11 @@ public class UserServiceImpl implements UserService {
     public List<User> getAllOrganizers() {
         return userRepository.findByRole("ROLE_ORGANIZER");
     }
+
+    @Override
+    public Optional<User> findById(Long id) {
+        return userRepository.findById(id);
+    }
+
 
 }

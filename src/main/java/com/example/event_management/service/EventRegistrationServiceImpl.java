@@ -2,6 +2,9 @@ package com.example.event_management.service;
 
 import com.example.event_management.model.EventRegistration;
 import com.example.event_management.repository.EventRegistrationRepository;
+
+import java.util.List;
+
 // import com.example.event_management.service.EventRegistrationService;
 import org.springframework.stereotype.Service;
 
@@ -33,4 +36,10 @@ public class EventRegistrationServiceImpl implements EventRegistrationService {
     public Long countRegistrations(Long eventId) {
         return repo.countByEventId(eventId);
     }
+
+    @Override
+    public List<EventRegistration> getRegistrationsForEvent(Long eventId) {
+        return repo.findByEventId(eventId);
+    }
+
 }

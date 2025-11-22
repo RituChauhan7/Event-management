@@ -1,10 +1,13 @@
 package com.example.event_management.controller;
 
 import com.example.event_management.model.Event;
+import com.example.event_management.model.EventRegistration;
 import com.example.event_management.service.EventService;
 import com.example.event_management.service.UserService;
 import com.example.event_management.service.CategoryService;
 import com.example.event_management.service.EventRegistrationService;
+import com.example.event_management.model.User;
+
 
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -19,6 +22,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.Principal;
+import java.util.List;
 
 @Controller
 @RequestMapping("/organizer")
@@ -182,11 +186,13 @@ public String eventDetails(@PathVariable Long id,
                            Model model,
                            Principal principal) {
 
+
     Event event = eventService.findById(id).orElse(null);
 
     if (event == null) {
         return "redirect:/events";
     }
+    System.out.println("STATUS = " + event.getStatus());
 
     model.addAttribute("event", event);
 
@@ -235,4 +241,52 @@ public String eventDetails(@PathVariable Long id,
         redirectAttributes.addFlashAttribute("success", "Event deleted successfully!");
         return "redirect:/organizer/events";
     }
+
+    @GetMapping("/events/{id}/registrations")
+    public String viewRegistrations(@PathVariable Long id, 
+                                    Model model, 
+                                    Principal principal,
+                                    RedirectAttributes redirectAttributes) {
+
+        // Validate event exists
+        Event event = eventService.findById(id).orElse(null);
+        if (event == null) {
+            redirectAttributes.addFlashAttribute("error", "Event not found");
+            return "redirect:/organizer/events";
+        }
+
+        // Validate organizer
+        Long organizerId = userService.findByEmail(principal.getName()).getId();
+        if (!organizerId.equals(event.getOrganizerId())) {
+            redirectAttributes.addFlashAttribute("error", "Not authorized");
+            return "redirect:/organizer/events";
+        }
+
+        // Get registrations
+        List<EventRegistration> registrations = eventRegistrationService.getRegistrationsForEvent(id);
+
+        // Users
+        List<User> users = registrations.stream()
+                .map(r -> userService.findById(r.getUserId()).orElse(null))
+                .toList();
+
+        // Map to user info
+        List<User> participants = registrations.stream()
+                .map(r -> userService.findById(r.getUserId()).orElse(null))
+                .toList();
+
+        model.addAttribute("event", event);
+        model.addAttribute("users", users);
+        model.addAttribute("participants", participants);
+        model.addAttribute("registrations", registrations);
+        return "events/registrations";
+    }
+
+    @PostMapping("/events/{id}/cancel")
+    public String cancelEvent(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        eventService.cancelEvent(id);
+        redirectAttributes.addFlashAttribute("info", "Event cancelled successfully.");
+        return "redirect:/organizer/events/" + id;
+    }
+
 }

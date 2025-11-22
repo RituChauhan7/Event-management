@@ -50,4 +50,13 @@ public class EventServiceImpl implements EventService {
     public List<Event> findByOrganizerId(Long organizerId) {
         return repo.findByOrganizerId(organizerId);
     }
+
+    @Override
+    public void cancelEvent(Long eventId) {
+        Event event = repo.findById(eventId)
+                .orElseThrow(() -> new RuntimeException("Event not found"));
+        event.setStatus("CANCELLED");
+        repo.save(event);
+    }
+
 }
