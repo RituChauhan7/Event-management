@@ -25,7 +25,7 @@
       <thead class="table-dark">
         <tr>
           <th>Event</th>
-          <th>Date</th>
+          <!-- <th>Date</th> -->
           <th>Registered At</th>
           <th>Action</th>
         </tr>
@@ -33,7 +33,7 @@
       <tbody>
         <tr th:each="r : ${myRegs}">
           <td th:text="${r.event.title}"></td>
-          <td th:text="${#temporals.format(r.event.startAt, 'dd MMM yyyy HH:mm')}"></td>
+          <!-- <td th:text="${#temporals.format(r.event.startAt, 'dd MMM yyyy HH:mm')}"></td> -->
           <td th:text="${#temporals.format(r.registeredAt, 'dd MMM yyyy HH:mm')}"></td>
           <td>
             <form th:action="@{|/user/registrations/cancel/${r.id}|}"
@@ -46,7 +46,7 @@
       </tbody>
     </table>
 
-    <a class="btn btn-primary" th:href="@{/user/events}">Browse More Events</a>
+    <!-- <a class="btn btn-primary" th:href="@{/user/events}">Browse More Events</a> -->
   </div>
 
 </div>

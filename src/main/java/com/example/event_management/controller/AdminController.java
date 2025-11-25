@@ -3,7 +3,7 @@ package com.example.event_management.controller;
 import com.example.event_management.service.EventService;
 import com.example.event_management.service.UserService;
 
-import lombok.var;
+// import lombok.var;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;

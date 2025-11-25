@@ -137,6 +137,45 @@
             Already Registered
         </button>
     </form>
+    <!-- Only show for logged-in & registered users -->
+    <button class="btn btn-success" onclick="downloadTicket([[${event.id}]])">
+        Download Ticket
+    </button>
+    <script>
+function downloadTicket(eventId) {
+    fetch(`/events/${eventId}/ticket`)
+        .then(response => {
+            if (!response.ok) {
+                alert("Unable to download ticket — please try again.");
+                return;
+            }
+            return response.blob();
+        })
+        .then(blob => {
+            if (!blob) return;
+            
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+
+            // Use backend filename
+            const filename = response.headers.get('Content-Disposition')
+                ?.split('filename=')[1] || 'ticket.pdf';
+
+            a.href = url;
+            a.download = filename.replace(/"/g, '');
+            document.body.appendChild(a);
+            a.click();
+
+            // Cleanup
+            a.remove();
+            window.URL.revokeObjectURL(url);
+        })
+        .catch(error => console.error("Ticket download failed:", error));
+}
+</script>
+
+
+
 
     <form th:action="@{'/organizer/events/' + ${event.id} + '/cancel'}" method="post">
             <button class="btn btn-danger" 

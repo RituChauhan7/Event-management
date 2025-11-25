@@ -2,6 +2,7 @@ package com.example.event_management.service;
 
 import java.util.List;
 
+
 import com.example.event_management.model.EventRegistration;
 
 public interface EventRegistrationService {
@@ -14,5 +15,9 @@ public interface EventRegistrationService {
     Long countRegistrations(Long eventId);
 
     List<EventRegistration> getRegistrationsForEvent(Long eventId);
+
+    EventRegistration getByUserAndEvent(Long userId, Long eventId);
+
+     
 
 }

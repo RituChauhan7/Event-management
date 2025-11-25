@@ -18,4 +18,6 @@ public class EventRegistration {
     private Long eventId;
 
     private LocalDateTime registeredAt = LocalDateTime.now();
+
+    private String ticketPath;
 }

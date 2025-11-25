@@ -3,12 +3,17 @@ package com.example.event_management.controller;
 import com.example.event_management.service.EventRegistrationService;
 import com.example.event_management.service.EventService;
 import com.example.event_management.service.UserService;
+
 import com.example.event_management.model.Event;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+
 import java.security.Principal;
+
+
 
 @Controller
 public class EventRegistrationController {
@@ -54,4 +59,8 @@ public class EventRegistrationController {
         
         
     }
+
+
+
+
 }
