@@ -7,9 +7,7 @@ import com.example.event_management.repository.EventRegistrationRepository;
 
 import java.time.LocalDateTime;
 import java.util.List;
-
-
-// import com.example.event_management.service.EventRegistrationService;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -42,14 +40,24 @@ public class EventRegistrationServiceImpl implements EventRegistrationService {
 
 
 
-        System.out.println("\n\n========== REGISTER CALLED ==========");
-
-        System.out.println("ticketService = " + ticketService);
-
         if (isRegistered(userId, eventId)) {
             System.out.println("User already registered — skipping ticket creation");
             return;
         }
+
+        if ("CANCELLED".equals(event.getStatus())) {
+        throw new IllegalStateException("Cannot register for a cancelled event");
+    }
+
+    long registered = repo.countByEvent_Id(eventId);
+    if (event.getCapacity() != null && registered >= event.getCapacity()) {
+        throw new IllegalStateException("Event is full");
+    }
+
+    if (repo.findByUser_IdAndEvent_Id(userId, eventId).isPresent()) {
+        throw new IllegalStateException("Already registered for this event");
+    }
+
 
         EventRegistration reg = new EventRegistration();
         reg.setUser(user);
@@ -93,9 +101,18 @@ public class EventRegistrationServiceImpl implements EventRegistrationService {
         }
 
         @Override
-public List<EventRegistration> getRegistrationsForUser(Long userId) {
-    return repo.findByUser_Id(userId);
-}
+        public List<EventRegistration> getRegistrationsForUser(Long userId) {
+            return repo.findByUser_Id(userId);
+        }
 
+        @Override
+        public Optional<EventRegistration> findById(Long id) {
+            return repo.findById(id);
+        }
+
+        @Override
+        public void deleteById(Long id) {
+            repo.deleteById(id);
+        }      
 
 }

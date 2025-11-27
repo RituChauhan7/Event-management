@@ -2,7 +2,6 @@ package com.example.event_management.service;
 
 import com.example.event_management.model.User;
 import java.util.List;
-// import java.util.Optional;
 import java.util.Optional;
 
 public interface UserService {
@@ -13,5 +12,10 @@ public interface UserService {
     void deleteUser(Long id);
     User save(User user);
     User updateRole(Long id, String newRole);
-    List<User> getAllOrganizers();   
+    List<User> getOrganizers();   
+    List<User> getNonAdminUsers();
+    List<User> getOnlyUsers();
+    
+
+
 }

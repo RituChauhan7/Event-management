@@ -24,17 +24,13 @@
         </thead>
 
         <tbody>
-        <tr th:each="o : ${organizers}">
-            <td th:text="${o.id}"></td>
+        <tr th:each="o, iter : ${organizers}">
+            <td th:text="${iter.count}"></td>
             <td th:text="${o.name}"></td>
             <td th:text="${o.email}"></td>
+          
             <td>
-                <form th:action="@{|/admin/organizers/delete/${o.id}|}" method="post"
-                    onsubmit="return confirm('Delete this organizer?');">
-                    <button class="btn btn-danger btn-sm">Delete</button>
-                </form>
-            </td>
-            <td>
+               
                 <form th:action="@{|/admin/organizers/demote/${o.id}|}" method="post" class="d-inline">
                     <button class="btn btn-warning btn-sm">Demote</button>
                 </form>

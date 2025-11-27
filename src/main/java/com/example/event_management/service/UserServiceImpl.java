@@ -22,11 +22,6 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new RuntimeException("User not found: " + email));
     }
 
-    // @Override
-    // public User findById(Long id) {
-    //     return userRepository.findById(id)
-    //             .orElseThrow(() -> new RuntimeException("User not found: " + id));
-    // }
 
     @Override
     public List<User> findAll() {
@@ -52,13 +47,22 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public List<User> getAllOrganizers() {
+    public List<User> getOrganizers() {
         return userRepository.findByRole("ROLE_ORGANIZER");
     }
 
     @Override
     public Optional<User> findById(Long id) {
         return userRepository.findById(id);
+    }
+
+    public List<User> getNonAdminUsers() {
+        return userRepository.findByRoleNotAndRoleIsNotNull("ROLE_ADMIN");
+    }
+
+    @Override
+    public List<User> getOnlyUsers() {
+        return userRepository.findByRole("ROLE_USER");
     }
 
 

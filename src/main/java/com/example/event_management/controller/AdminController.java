@@ -3,8 +3,6 @@ package com.example.event_management.controller;
 import com.example.event_management.service.EventService;
 import com.example.event_management.service.UserService;
 
-// import lombok.var;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -12,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -27,32 +26,18 @@ private EventService eventService;
         this.userService = userService;
     }
 
-    // @GetMapping("/dashboard")
-    // public String dashboard(Model model) {
-    //     long totalUsers = userService.findAll().stream()
-    //             .filter(u -> u.getRole().equals("ROLE_USER"))
-    //             .count();
-
-    //     long totalOrganizers = userService.findAll().stream()
-    //             .filter(u -> u.getRole().equals("ROLE_ORGANIZER"))
-    //             .count();
-
-    //     model.addAttribute("totalUsers", totalUsers);
-    //     model.addAttribute("totalOrganizers", totalOrganizers);
-
-    //     return "admin-dashboard";
-    // }
+    
 
 
     @GetMapping("/users")
     public String listUsers(Model model) {
-        model.addAttribute("users", userService.findAll());
+        model.addAttribute("users", userService.getOnlyUsers());
         return "admin-users";
     }
 
     @GetMapping("/organizers")
     public String viewOrganizers(Model model) {
-        model.addAttribute("organizers", userService.getAllOrganizers());
+        model.addAttribute("organizers", userService.getOrganizers());
         return "admin-organizers";
     }
 
@@ -106,6 +91,10 @@ private EventService eventService;
             redirectAttributes.addFlashAttribute("error", "Cannot modify admin roles");
             return "redirect:/admin/users";
         }
+        if (user.getRole().equals("ROLE_ORGANIZER")) {
+            redirectAttributes.addFlashAttribute("info", "User is already an organizer");
+            return "redirect:/admin/users";
+        }
 
         userService.updateRole(id, "ROLE_ORGANIZER");
         redirectAttributes.addFlashAttribute("success", "User promoted to organizer");
@@ -129,6 +118,17 @@ private EventService eventService;
 
         return "redirect:/admin/organizers";
     }
+
+    @PostMapping("/users/{id}/role")
+    public String updateRole(@PathVariable Long id,
+                            @RequestParam String role,
+                            RedirectAttributes redirectAttributes) {
+
+        userService.updateRole(id, role);
+        redirectAttributes.addFlashAttribute("success","Role updated successfully");
+        return "redirect:/admin/users";
+    }
+
 
 
 }

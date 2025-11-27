@@ -55,6 +55,7 @@ public class EventServiceImpl implements EventService {
     public void cancelEvent(Long eventId) {
         Event event = repo.findById(eventId)
                 .orElseThrow(() -> new RuntimeException("Event not found"));
+
         event.setStatus("CANCELLED");
         repo.save(event);
     }

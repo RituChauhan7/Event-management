@@ -127,63 +127,68 @@
     </div>
     <form th:action="@{'/events/' + ${event.id} + '/register'}" method="post">
 
-        <!-- SHOW REGISTER BUTTON -->
-        <button class="btn btn-success" th:if="${!isRegistered}">
-            Register
-        </button>
+       
+        <th:block th:if="${#authorization.expression('hasRole(''USER'')') 
+                            and !isRegistered
+                            and event.status != 'CANCELLED'}">
+            <form th:action="@{'/events/' + ${event.id} + '/register'}" method="post">
+                <button type="submit" class="btn btn-primary">Register</button>
+            </form>
+        </th:block>
 
-        <!-- SHOW DISABLED BUTTON -->
-        <button class="btn btn-secondary" disabled th:if="${isRegistered}">
-            Already Registered
-        </button>
-    </form>
-    <!-- Only show for logged-in & registered users -->
-    <button class="btn btn-success" onclick="downloadTicket([[${event.id}]])">
-        Download Ticket
-    </button>
+        <th:block th:if="${#authorization.expression('hasRole(''USER'')') and isRegistered}">
+            <button class="btn btn-secondary" disabled>Already Registered</button>
+        </th:block>
+
+    
+    <th:block th:if="${#authorization.expression('hasRole(''USER'')') 
+                        and isRegistered 
+                        and event.status != 'CANCELLED'}">
+
+            <button onclick="downloadTicket(${event.id})" class="btn btn-success btn-sm">
+                 Download Ticket
+            </button>
+
+
+        </th:block>
+
     <script>
-function downloadTicket(eventId) {
-    fetch(`/events/${eventId}/ticket`)
-        .then(response => {
-            if (!response.ok) {
-                alert("Unable to download ticket — please try again.");
-                return;
-            }
-            return response.blob();
-        })
-        .then(blob => {
-            if (!blob) return;
-            
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
+    function downloadTicket(eventId) {
 
-            // Use backend filename
-            const filename = response.headers.get('Content-Disposition')
-                ?.split('filename=')[1] || 'ticket.pdf';
+        fetch(`/events/${eventId}/ticket`)
+            .then(response => response.blob())
+            .then(blob => {
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
 
-            a.href = url;
-            a.download = filename.replace(/"/g, '');
-            document.body.appendChild(a);
-            a.click();
-
-            // Cleanup
-            a.remove();
-            window.URL.revokeObjectURL(url);
-        })
-        .catch(error => console.error("Ticket download failed:", error));
-}
-</script>
+                a.href = url;
+                a.download = "ticket.pdf";
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                window.URL.revokeObjectURL(url);
+            })
+            .catch(err => console.error(err));
+    }
+    </script>
 
 
 
+
+
+  <th:block 
+    th:if="${#authorization.expression('hasRole(''ORGANIZER'')') 
+            and event.organizerId == userId 
+            and event.status != 'CANCELLED'}">
 
     <form th:action="@{'/organizer/events/' + ${event.id} + '/cancel'}" method="post">
-            <button class="btn btn-danger" 
-                     th:if="${event.status == 'ACTIVE'}">
-
-                Cancel Event
-            </button>
+        <button type="submit" class="btn btn-danger">Cancel Event</button>
     </form>
+
+</th:block>
+
+
+
 
     <p th:if="${event.status == 'CANCELLED'}"
         class="text-danger fw-bold mt-2">

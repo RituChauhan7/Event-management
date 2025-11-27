@@ -41,14 +41,6 @@ public class OrganizerController {
         this.eventRegistrationService = eventRegistrationService;
     }
 
-    // Dashboard
-    // @GetMapping("/dashboard")
-    // public String dashboard(Model model, Principal principal) {
-    //     Long organizerId = userService.findByEmail(principal.getName()).getId();
-    //     model.addAttribute("events", eventService.findByOrganizerId(organizerId));
-    //     return "organizer-dashboard";
-    // }
-
     // List events page
     @GetMapping("/events")
     public String listEvents(Model model, Principal principal) {
@@ -80,10 +72,10 @@ public class OrganizerController {
             if (!imageFile.isEmpty()) {
                 String fileName = System.currentTimeMillis() + "_" + imageFile.getOriginalFilename();
                 Path uploadDir = Paths.get("uploads");
-                Files.createDirectories(uploadDir); // make sure folder exists
+                Files.createDirectories(uploadDir); 
                 Files.write(uploadDir.resolve(fileName), imageFile.getBytes());
 
-                event.setImagePath(fileName);   // IMPORTANT — saves in DB
+                event.setImagePath(fileName);   
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -181,43 +173,6 @@ public class OrganizerController {
         return "redirect:/organizer/events";
     }
 
-    // View event details
-  @GetMapping("/events/{id}")
-    public String eventDetails(@PathVariable Long id,
-                            Model model,
-                            Principal principal) {
-
-
-        Event event = eventService.findById(id).orElse(null);
-
-        if (event == null) {
-            return "redirect:/events";
-        }
-        System.out.println("STATUS = " + event.getStatus());
-
-        model.addAttribute("event", event);
-
-        // total registrations
-        Long totalRegistrations = eventRegistrationService.countRegistrations(id);
-        model.addAttribute("totalRegistrations", totalRegistrations);
-
-        // default — user NOT registered
-        boolean isRegistered = false;
-        model.addAttribute("isRegistered", false); // default
-
-
-        // if user logged in → check
-        if (principal != null) {
-            Long userId = userService.findByEmail(principal.getName()).getId();
-            isRegistered = eventRegistrationService.isRegistered(userId, id);
-        }
-
-        // ALWAYS add isRegistered to the model
-        model.addAttribute("isRegistered", isRegistered);
-
-        return "events/details";
-    }
-
 
     // Delete event
     @PostMapping("/events/delete/{id}")
@@ -242,7 +197,7 @@ public class OrganizerController {
         return "redirect:/organizer/events";
     }
 
-   @GetMapping("/events/{id}/registrations")
+    @GetMapping("/events/{id}/registrations")
     public String viewRegistrations(@PathVariable Long id,
                                     Model model,
                                     Principal principal,
@@ -279,12 +234,71 @@ public class OrganizerController {
         return "events/registrations";
     }
 
+    @GetMapping("/events/{id}")
+    public String eventDetails(@PathVariable Long id,
+                            Model model,
+                            Principal principal) {
+
+
+        Event event = eventService.findById(id).orElse(null);
+
+        if (event == null) {
+            return "redirect:/events";
+        }
+        System.out.println("STATUS = " + event.getStatus());
+
+        model.addAttribute("event", event);
+
+        // total registrations
+        Long totalRegistrations = eventRegistrationService.countRegistrations(id);
+        model.addAttribute("totalRegistrations", totalRegistrations);
+
+        // default — user NOT registered
+        boolean isRegistered = false;
+        model.addAttribute("isRegistered", false); // default
+
+
+        // if user logged in → check
+        if (principal != null) {
+            Long userId = userService.findByEmail(principal.getName()).getId();
+            isRegistered = eventRegistrationService.isRegistered(userId, id);
+        }
+
+        // ALWAYS add isRegistered to the model
+        model.addAttribute("isRegistered", isRegistered);
+
+        return "events/details";
+    }
+
 
     @PostMapping("/events/{id}/cancel")
-    public String cancelEvent(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+    public String cancelEvent(@PathVariable Long id,
+                            Model model,
+                            Principal principal) {
+
+        // 1) Cancel event
         eventService.cancelEvent(id);
-        redirectAttributes.addFlashAttribute("info", "Event cancelled successfully.");
-        return "redirect:/organizer/events/" + id;
+
+        // 2) Fetch event again (after update)
+        Event event = eventService.findById(id)
+                .orElseThrow(() -> new RuntimeException("Event not found"));
+        model.addAttribute("event", event);
+
+        // 3) Add total registrations
+        Long totalRegistrations = eventRegistrationService.countRegistrations(id);
+        model.addAttribute("totalRegistrations", totalRegistrations);
+
+        // 4) Add logged-in user ID
+        Long userId = userService.findByEmail(principal.getName()).getId();
+        model.addAttribute("userId", userId);
+
+        // 5) Check if user is registered
+        boolean isRegistered = eventRegistrationService.isRegistered(userId, id);
+        model.addAttribute("isRegistered", isRegistered);
+
+        // 6) Return details page
+        return "events/details";
     }
+
 
 }

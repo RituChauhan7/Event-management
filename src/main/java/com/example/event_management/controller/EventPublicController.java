@@ -57,16 +57,6 @@ public String listEvents(@RequestParam(required = false) String category,
     model.addAttribute("selectedCategory", category);
     model.addAttribute("search", search);
 
-    // Map<String, String> categoryColors = new HashMap<>();
-    // categoryColors.put("Music", "#ff7675");
-    // categoryColors.put("Art", "#6c5ce7");
-    // categoryColors.put("Tech", "#0984e3");
-    // categoryColors.put("Sports", "#00b894");
-    // categoryColors.put("Education", "#fdcb6e");
-    // categoryColors.put("Workshop", "#e17055");
-    // categoryColors.put("Festival", "#e84393");
-
-    // model.addAttribute("categoryColors", categoryColors);
 
     return "events";
 }
@@ -97,16 +87,18 @@ public String listEvents(@RequestParam(required = false) String category,
 
         // Default
         boolean isRegistered = false;
+        Long userId = null;
         
          // If logged in → check registration
         if (principal != null) {
-            Long userId = userService.findByEmail(principal.getName()).getId();
+            userId = userService.findByEmail(principal.getName()).getId();
             isRegistered = registrationService.isRegistered(userId, id);
         }
 
+        model.addAttribute("userId", userId);
         model.addAttribute("isRegistered", isRegistered);
 
-        return "events/details";   // templates/events/details-user.html
+        return "events/details";  
     }
     
 }

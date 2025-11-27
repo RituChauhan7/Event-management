@@ -28,15 +28,15 @@ public class SecurityConfig {
                 .requestMatchers("/organizer/**").hasRole("ORGANIZER")
                 .requestMatchers("/user/**").hasRole("USER")
 
-                 // user
-                .requestMatchers("/events/*/register").hasRole("USER")
-                .requestMatchers("/events/*/ticket").hasRole("USER")
+                 // User actions
+                .requestMatchers("/events/{eventId}/register").hasRole("USER")
+                .requestMatchers("/events/{eventId}/ticket").hasRole("USER")
 
                  // organizer
-                .requestMatchers("/organizer/**").hasRole("ORGANIZER")
+                .requestMatchers("/organizer/events/**").hasRole("ORGANIZER")
                 .requestMatchers("/events/create").hasRole("ORGANIZER")
-                .requestMatchers("/events/*/cancel").hasRole("ORGANIZER")
-                .requestMatchers("/events/*/edit").hasRole("ORGANIZER")
+                .requestMatchers("/events/{eventId}/edit").hasRole("ORGANIZER")
+                .requestMatchers("/events/{eventId}/cancel").hasRole("ORGANIZER")
 
                 // admin
                 .requestMatchers("/admin/**").hasRole("ADMIN")

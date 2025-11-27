@@ -1,7 +1,6 @@
 package com.example.event_management.controller;
 
 import com.example.event_management.model.Event;
-// import com.example.event_management.model.Registration;
 import com.example.event_management.service.EventService;
 import com.example.event_management.service.EventRegistrationService;
 import com.example.event_management.service.UserService;
@@ -11,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
-// import java.util.List;
+
 
 @Controller
 @RequestMapping("/user")
@@ -80,21 +79,27 @@ public class UserController {
         return "redirect:/user/events/" + id;
     }
 
-    // CANCEL REGISTRATION
-    // @PostMapping("/registrations/cancel/{regId}")
-    // public String cancelRegistration(@PathVariable Long regId,
-    //                                  Principal principal,
-    //                                  RedirectAttributes redirectAttributes) {
+    @PostMapping("/registrations/cancel/{regId}")
+    public String cancelRegistration(@PathVariable Long regId,
+                                    Principal principal,
+                                    RedirectAttributes redirectAttributes) {
 
-    //     Long userId = userService.findByEmail(principal.getName()).getId();
-    //     try {
-    //         eventRegistrationService.cancelRegistration(regId, userId);
-    //         redirectAttributes.addFlashAttribute("success", "Registration cancelled");
-    //     } catch (Exception ex) {
-    //         redirectAttributes.addFlashAttribute("error", ex.getMessage());
-    //     }
+        Long userId = userService.findByEmail(principal.getName()).getId();
 
-    //     return "redirect:/user/dashboard";
-    // }
+        var reg = eventRegistrationService.findById(regId)
+                .orElseThrow(() -> new RuntimeException("Registration not found"));
+
+        // Only allow user to cancel their OWN registration
+        if (!reg.getUser().getId().equals(userId)) {
+            throw new RuntimeException("Unauthorized");
+        }
+
+        eventRegistrationService.deleteById(regId);
+
+        redirectAttributes.addFlashAttribute("success", "Registration cancelled successfully");
+
+        return "redirect:/user/dashboard";  
+    }
+
 
 }
