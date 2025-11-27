@@ -1,9 +1,9 @@
 package com.example.event_management.controller;
 
 import com.example.event_management.model.Event;
-import com.example.event_management.model.Registration;
+// import com.example.event_management.model.Registration;
 import com.example.event_management.service.EventService;
-import com.example.event_management.service.RegistrationService;
+import com.example.event_management.service.EventRegistrationService;
 import com.example.event_management.service.UserService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -11,21 +11,21 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
-import java.util.List;
+// import java.util.List;
 
 @Controller
 @RequestMapping("/user")
 public class UserController {
 
     private final EventService eventService;
-    private final RegistrationService registrationService;
+    private final EventRegistrationService eventRegistrationService;
     private final UserService userService;
 
     public UserController(EventService eventService,
-                          RegistrationService registrationService,
+                          EventRegistrationService eventRegistrationService,
                           UserService userService) {
         this.eventService = eventService;
-        this.registrationService = registrationService;
+        this.eventRegistrationService = eventRegistrationService;
         this.userService = userService;
     }
 
@@ -33,7 +33,7 @@ public class UserController {
     @GetMapping("/dashboard")
     public String dashboard(Model model, Principal principal) {
         Long userId = userService.findByEmail(principal.getName()).getId();
-        List<Registration> myRegs = registrationService.getRegistrationsForUser(userId);
+        var myRegs = eventRegistrationService.getRegistrationsForUser(userId);
         model.addAttribute("myRegs", myRegs);
         return "user-dashboard";
     }
@@ -53,8 +53,8 @@ public class UserController {
         Event event = eventService.findById(id).orElseThrow();
         Long userId = userService.findByEmail(principal.getName()).getId();
 
-        boolean registered = registrationService.findByEventAndUser(id, userId).isPresent();
-        long registeredCount = registrationService.getRegistrationsForEvent(id).size();
+         boolean registered = eventRegistrationService.getByUserAndEvent(userId, id) != null;
+        long registeredCount = eventRegistrationService.countRegistrations(id);
 
         model.addAttribute("event", event);
         model.addAttribute("registered", registered);
@@ -72,7 +72,7 @@ public class UserController {
 
         Long userId = userService.findByEmail(principal.getName()).getId();
         try {
-            registrationService.register(userId, id);
+            eventRegistrationService.register(userId, id);
             redirectAttributes.addFlashAttribute("success", "Registered successfully");
         } catch (Exception ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
@@ -81,19 +81,20 @@ public class UserController {
     }
 
     // CANCEL REGISTRATION
-    @PostMapping("/registrations/cancel/{regId}")
-    public String cancelRegistration(@PathVariable Long regId,
-                                     Principal principal,
-                                     RedirectAttributes redirectAttributes) {
+    // @PostMapping("/registrations/cancel/{regId}")
+    // public String cancelRegistration(@PathVariable Long regId,
+    //                                  Principal principal,
+    //                                  RedirectAttributes redirectAttributes) {
 
-        Long userId = userService.findByEmail(principal.getName()).getId();
-        try {
-            registrationService.cancelRegistration(regId, userId);
-            redirectAttributes.addFlashAttribute("success", "Registration cancelled");
-        } catch (Exception ex) {
-            redirectAttributes.addFlashAttribute("error", ex.getMessage());
-        }
+    //     Long userId = userService.findByEmail(principal.getName()).getId();
+    //     try {
+    //         eventRegistrationService.cancelRegistration(regId, userId);
+    //         redirectAttributes.addFlashAttribute("success", "Registration cancelled");
+    //     } catch (Exception ex) {
+    //         redirectAttributes.addFlashAttribute("error", ex.getMessage());
+    //     }
 
-        return "redirect:/user/dashboard";
-    }
+    //     return "redirect:/user/dashboard";
+    // }
+
 }

@@ -4,16 +4,18 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 //import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 
 @Configuration
+@EnableWebSecurity
 public class SecurityConfig {
 
     @Autowired
-    private CustomAuthSuccessHandler customAuthSuccessHandler;
+    // private CustomAuthSuccessHandler customAuthSuccessHandler;
 
 
     @Bean
@@ -25,11 +27,32 @@ public class SecurityConfig {
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/organizer/**").hasRole("ORGANIZER")
                 .requestMatchers("/user/**").hasRole("USER")
+
+                 // user
+                .requestMatchers("/events/*/register").hasRole("USER")
+                .requestMatchers("/events/*/ticket").hasRole("USER")
+
+                 // organizer
+                .requestMatchers("/organizer/**").hasRole("ORGANIZER")
+                .requestMatchers("/events/create").hasRole("ORGANIZER")
+                .requestMatchers("/events/*/cancel").hasRole("ORGANIZER")
+                .requestMatchers("/events/*/edit").hasRole("ORGANIZER")
+
+                // admin
+                .requestMatchers("/admin/**").hasRole("ADMIN")
+
+                // dashboard
+                .requestMatchers("/organizer/dashboard").hasRole("ORGANIZER")
+                .requestMatchers("/admin/dashboard").hasRole("ADMIN")
+                .requestMatchers("/user/dashboard").hasRole("USER")
+
                 .anyRequest().authenticated()
             )
+
             .formLogin((form) -> form
             .loginPage("/login")
-            .successHandler(customAuthSuccessHandler)  // IMPORTANT
+            .defaultSuccessUrl("/role-redirect", true) 
+            // .successHandler(customAuthSuccessHandler)  
             .permitAll()
         )
 

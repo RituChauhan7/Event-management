@@ -27,21 +27,22 @@ private EventService eventService;
         this.userService = userService;
     }
 
-    @GetMapping("/dashboard")
-    public String dashboard(Model model) {
-        long totalUsers = userService.findAll().stream()
-                .filter(u -> u.getRole().equals("ROLE_USER"))
-                .count();
+    // @GetMapping("/dashboard")
+    // public String dashboard(Model model) {
+    //     long totalUsers = userService.findAll().stream()
+    //             .filter(u -> u.getRole().equals("ROLE_USER"))
+    //             .count();
 
-        long totalOrganizers = userService.findAll().stream()
-                .filter(u -> u.getRole().equals("ROLE_ORGANIZER"))
-                .count();
+    //     long totalOrganizers = userService.findAll().stream()
+    //             .filter(u -> u.getRole().equals("ROLE_ORGANIZER"))
+    //             .count();
 
-        model.addAttribute("totalUsers", totalUsers);
-        model.addAttribute("totalOrganizers", totalOrganizers);
+    //     model.addAttribute("totalUsers", totalUsers);
+    //     model.addAttribute("totalOrganizers", totalOrganizers);
 
-        return "admin-dashboard";
-    }
+    //     return "admin-dashboard";
+    // }
+
 
     @GetMapping("/users")
     public String listUsers(Model model) {

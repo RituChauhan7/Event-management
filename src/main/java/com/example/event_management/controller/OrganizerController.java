@@ -23,6 +23,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.Principal;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/organizer")
@@ -41,12 +42,12 @@ public class OrganizerController {
     }
 
     // Dashboard
-    @GetMapping("/dashboard")
-    public String dashboard(Model model, Principal principal) {
-        Long organizerId = userService.findByEmail(principal.getName()).getId();
-        model.addAttribute("events", eventService.findByOrganizerId(organizerId));
-        return "organizer-dashboard";
-    }
+    // @GetMapping("/dashboard")
+    // public String dashboard(Model model, Principal principal) {
+    //     Long organizerId = userService.findByEmail(principal.getName()).getId();
+    //     model.addAttribute("events", eventService.findByOrganizerId(organizerId));
+    //     return "organizer-dashboard";
+    // }
 
     // List events page
     @GetMapping("/events")
@@ -69,39 +70,39 @@ public class OrganizerController {
     }
 
     // Create submit
-@PostMapping("/events/create")
-public String createEvent(@ModelAttribute("event") Event event,
-                          @RequestParam("imageFile") MultipartFile imageFile,
-                          Principal principal,
-                          RedirectAttributes redirectAttributes) {
+    @PostMapping("/events/create")
+    public String createEvent(@ModelAttribute("event") Event event,
+                            @RequestParam("imageFile") MultipartFile imageFile,
+                            Principal principal,
+                            RedirectAttributes redirectAttributes) {
 
-    try {
-        if (!imageFile.isEmpty()) {
-            String fileName = System.currentTimeMillis() + "_" + imageFile.getOriginalFilename();
-            Path uploadDir = Paths.get("uploads");
-            Files.createDirectories(uploadDir); // make sure folder exists
-            Files.write(uploadDir.resolve(fileName), imageFile.getBytes());
+        try {
+            if (!imageFile.isEmpty()) {
+                String fileName = System.currentTimeMillis() + "_" + imageFile.getOriginalFilename();
+                Path uploadDir = Paths.get("uploads");
+                Files.createDirectories(uploadDir); // make sure folder exists
+                Files.write(uploadDir.resolve(fileName), imageFile.getBytes());
 
-            event.setImagePath(fileName);   // IMPORTANT — saves in DB
+                event.setImagePath(fileName);   // IMPORTANT — saves in DB
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
         }
-    } catch (Exception e) {
-        e.printStackTrace();
+
+        // Organizer ID
+        Long organizerId = userService.findByEmail(principal.getName()).getId();
+        event.setOrganizerId(organizerId);
+
+        // Default category
+        if (event.getCategory() == null || event.getCategory().isEmpty()) {
+            event.setCategory("General");
+        }
+
+        eventService.save(event);
+
+        redirectAttributes.addFlashAttribute("success", "Event created successfully!");
+        return "redirect:/organizer/events";
     }
-
-    // Organizer ID
-    Long organizerId = userService.findByEmail(principal.getName()).getId();
-    event.setOrganizerId(organizerId);
-
-    // Default category
-    if (event.getCategory() == null || event.getCategory().isEmpty()) {
-        event.setCategory("General");
-    }
-
-    eventService.save(event);
-
-    redirectAttributes.addFlashAttribute("success", "Event created successfully!");
-    return "redirect:/organizer/events";
-}
 
 
     // Edit form
@@ -182,41 +183,40 @@ public String createEvent(@ModelAttribute("event") Event event,
 
     // View event details
   @GetMapping("/events/{id}")
-public String eventDetails(@PathVariable Long id,
-                           Model model,
-                           Principal principal) {
+    public String eventDetails(@PathVariable Long id,
+                            Model model,
+                            Principal principal) {
 
 
-    Event event = eventService.findById(id).orElse(null);
+        Event event = eventService.findById(id).orElse(null);
 
-    if (event == null) {
-        return "redirect:/events";
+        if (event == null) {
+            return "redirect:/events";
+        }
+        System.out.println("STATUS = " + event.getStatus());
+
+        model.addAttribute("event", event);
+
+        // total registrations
+        Long totalRegistrations = eventRegistrationService.countRegistrations(id);
+        model.addAttribute("totalRegistrations", totalRegistrations);
+
+        // default — user NOT registered
+        boolean isRegistered = false;
+        model.addAttribute("isRegistered", false); // default
+
+
+        // if user logged in → check
+        if (principal != null) {
+            Long userId = userService.findByEmail(principal.getName()).getId();
+            isRegistered = eventRegistrationService.isRegistered(userId, id);
+        }
+
+        // ALWAYS add isRegistered to the model
+        model.addAttribute("isRegistered", isRegistered);
+
+        return "events/details";
     }
-    System.out.println("STATUS = " + event.getStatus());
-
-    model.addAttribute("event", event);
-
-    // total registrations
-    Long totalRegistrations = eventRegistrationService.countRegistrations(id);
-    model.addAttribute("totalRegistrations", totalRegistrations);
-
-    // default — user NOT registered
-    boolean isRegistered = false;
-    model.addAttribute("isRegistered", false); // default
-
-
-    // if user logged in → check
-    if (principal != null) {
-        Long userId = userService.findByEmail(principal.getName()).getId();
-        isRegistered = eventRegistrationService.isRegistered(userId, id);
-    }
-
-    // ALWAYS add isRegistered to the model
-    model.addAttribute("isRegistered", isRegistered);
-
-    return "events/details";
-}
-
 
 
     // Delete event
@@ -242,9 +242,9 @@ public String eventDetails(@PathVariable Long id,
         return "redirect:/organizer/events";
     }
 
-    @GetMapping("/events/{id}/registrations")
-    public String viewRegistrations(@PathVariable Long id, 
-                                    Model model, 
+   @GetMapping("/events/{id}/registrations")
+    public String viewRegistrations(@PathVariable Long id,
+                                    Model model,
                                     Principal principal,
                                     RedirectAttributes redirectAttributes) {
 
@@ -262,25 +262,23 @@ public String eventDetails(@PathVariable Long id,
             return "redirect:/organizer/events";
         }
 
-        // Get registrations
-        List<EventRegistration> registrations = eventRegistrationService.getRegistrationsForEvent(id);
+        // Get all registrations
+        List<EventRegistration> registrations =
+                eventRegistrationService.getRegistrationsForEvent(id);
 
-        // Users
-        List<User> users = registrations.stream()
-                .map(r -> userService.findById(r.getUserId()).orElse(null))
-                .toList();
-
-        // Map to user info
+        // Convert registrations → users
         List<User> participants = registrations.stream()
-                .map(r -> userService.findById(r.getUserId()).orElse(null))
-                .toList();
+                .map(r -> r.getUser())  
+                .collect(Collectors.toList());
+        
 
         model.addAttribute("event", event);
-        model.addAttribute("users", users);
         model.addAttribute("participants", participants);
         model.addAttribute("registrations", registrations);
+
         return "events/registrations";
     }
+
 
     @PostMapping("/events/{id}/cancel")
     public String cancelEvent(@PathVariable Long id, RedirectAttributes redirectAttributes) {

@@ -10,14 +10,6 @@
 
     <th:block th:replace="~{fragments/navbar :: navbar}"></th:block>
 
-<!-- <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="#">Event Manager</a>
-        <div>
-            <a class="btn btn-outline-light" href="/logout">Logout</a>
-        </div>
-    </div>
-</nav> -->
 
 <div class="container mt-5">
 
@@ -31,7 +23,7 @@
             <div class="card shadow-sm border-0 rounded-3">
                 <div class="card-body text-center">
                     <h5>Total Events</h5>
-                    <h2 th:text="${events.size()}">0</h2>
+                    <h2 th:text="${#lists.size(events)}">0</h2>
                 </div>
             </div>
         </div>

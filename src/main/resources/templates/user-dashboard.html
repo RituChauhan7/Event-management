@@ -8,33 +8,30 @@
 
 <body class="p-4 bg-light">
 
-    <th:block th:replace="~{fragments/navbar :: navbar}"></th:block>
-
+<th:block th:replace="~{fragments/navbar :: navbar}"></th:block>
 
 <div class="container">
 
   <h2 class="mb-4">My Registrations</h2>
 
-  <div th:if="${myRegs.empty}">
-    <p>You have not registered for any events yet.</p>
-    <a class="btn btn-primary" th:href="@{/user/events}">Browse Events</a>
+  <div th:if="${myRegs == null or #lists.isEmpty(myRegs)}">
+      <p>You have not registered for any events yet.</p>
   </div>
 
-  <div th:if="${!myRegs.empty}">
+  <div th:if="${myRegs != null and !#lists.isEmpty(myRegs)}">
     <table class="table table-striped shadow-sm">
-      <thead class="table-dark">
+        <thead class="table-dark">
         <tr>
-          <th>Event</th>
-          <!-- <th>Date</th> -->
-          <th>Registered At</th>
-          <th>Action</th>
+            <th>Event</th>
+            <th>Registered At</th>
+            <th>Action</th>
         </tr>
-      </thead>
+        </thead>
       <tbody>
         <tr th:each="r : ${myRegs}">
           <td th:text="${r.event.title}"></td>
-          <!-- <td th:text="${#temporals.format(r.event.startAt, 'dd MMM yyyy HH:mm')}"></td> -->
           <td th:text="${#temporals.format(r.registeredAt, 'dd MMM yyyy HH:mm')}"></td>
+          
           <td>
             <form th:action="@{|/user/registrations/cancel/${r.id}|}"
                   method="post"
@@ -46,7 +43,6 @@
       </tbody>
     </table>
 
-    <!-- <a class="btn btn-primary" th:href="@{/user/events}">Browse More Events</a> -->
   </div>
 
 </div>

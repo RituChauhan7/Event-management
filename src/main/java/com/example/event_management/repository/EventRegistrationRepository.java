@@ -7,11 +7,13 @@ import java.util.Optional;
 
 public interface EventRegistrationRepository extends JpaRepository<EventRegistration, Long> {
 
-    List<EventRegistration> findByEventId(Long eventId);
+    List<EventRegistration> findByUser_Id(Long userId);
 
-    // List<EventRegistration> findByUserId(Long userId);
+    List<EventRegistration> findByEvent_Id(Long eventId);
 
-    boolean existsByUserIdAndEventId(Long userId, Long eventId);
-    long countByEventId(Long eventId);
-    Optional<EventRegistration> findByUserIdAndEventId(Long userId, Long eventId);
+    boolean existsByUser_IdAndEvent_Id(Long userId, Long eventId);
+
+    Optional<EventRegistration> findByUser_IdAndEvent_Id(Long userId, Long eventId);
+
+    long countByEvent_Id(Long eventId);
 }
